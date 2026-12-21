@@ -22,17 +22,16 @@ public class NullableGuidValidationAttribute : ValidationAttribute
         return $"Field \"{fieldName}\" is not valid GUID";
     }
 
+    public override bool IsValid(object? value)
+    {
+        // Preserve dispatch to protected overrides on derived attributes.
+        return GetType() == typeof(NullableGuidValidationAttribute) ? IsPopulated(value) : base.IsValid(value);
+    }
+
+    private static bool IsPopulated(object? value) => value is null || value is string text && text.IsValidPopulatedGuid();
+
     protected override ValidationResult? IsValid(object? value, ValidationContext? validationContext)
     {
-        if (value == null)
-            return ValidationResult.Success;
-
-        if (value is not string s)
-            return new ValidationResult(GetErrorMessage(validationContext?.MemberName));
-
-        if (s.IsValidPopulatedNullableGuid())
-            return ValidationResult.Success;
-
-        return new ValidationResult(GetErrorMessage(validationContext?.MemberName));
+        return IsPopulated(value) ? ValidationResult.Success : new ValidationResult(GetErrorMessage(validationContext?.MemberName));
     }
 }

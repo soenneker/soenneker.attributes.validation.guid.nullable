@@ -42,4 +42,13 @@ public sealed class NullableGuidValidationAttributeTests : UnitTest
 
         attribute.IsValid(123).Should().BeFalse();
     }
+
+    [Test]
+    public void Context_validation_keeps_the_field_name()
+    {
+        var validator = new NullableGuidValidationAttribute();
+        var context = new System.ComponentModel.DataAnnotations.ValidationContext(this) { MemberName = "Id" };
+        validator.IsValid("bad").Should().BeFalse();
+        validator.GetValidationResult("bad", context)!.ErrorMessage.Should().Be(NullableGuidValidationAttribute.GetErrorMessage("Id"));
+    }
 }
